@@ -1,0 +1,6 @@
+bivouac_state.json
+bivouac_*.txt
+__pycache__/
+build/
+dist/
+*.spec
