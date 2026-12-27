@@ -2,6 +2,8 @@
 
 Simulation ASCII procédurale en terminal (TrueColor ou monochrome) avec cycle lumineux, météo dynamique, feu persistant et ambiance sonore optionnelle sous Windows.
 
+![Aperçu de Bivouac](exemple.png)
+
 ## Aperçu
 
 * **Reliefs et profondeur** : montagnes générées via `opensimplex` (repli sinusoïdal intégré), sapins, brume rasante et reflets sur le lac.
