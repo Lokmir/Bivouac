@@ -50,8 +50,8 @@ def enable_ansi_on_windows() -> None:
 
 
 def get_canvas_size() -> tuple[int, int]:
-    term = shutil.get_terminal_size((96, 30))
-    return max(64, min(120, term.columns)), max(20, min(36, term.lines - 2))
+    term = shutil.get_terminal_size((120, 34))
+    return max(64, term.columns), max(20, term.lines - 2)
 
 
 def clamp(v: float, lo: float = 0.0, hi: float = 255.0) -> int:
@@ -1152,13 +1152,14 @@ def main() -> None:
                                 (250, 248, 225) if k == 0 else lerp_rgb((220, 225, 245), (90, 105, 130), k / 3.0)
                             )
 
+                # Lune plus ronde (ratio corrigé, contour doux)
                 for dy in range(-2, 3):
-                    for dx in range(-3, 4):
+                    for dx in range(-4, 5):
                         px, py = moon_x + dx, moon_y + dy
                         if 0 <= px < w and 0 <= py < shore_y:
-                            d = math.sqrt((dx * 0.75) ** 2 + dy ** 2)
-                            if d < 2.2:
-                                chars[py][px] = "@" if d < 1.1 else ("O" if d < 1.7 else ("(" if dx < 0 else ")"))
+                            d = math.sqrt((dx * 0.52) ** 2 + dy ** 2)
+                            if d < 2.15:
+                                chars[py][px] = "@" if d < 1.05 else ("O" if d < 1.65 else ".")
                                 fade = max(cloud_cover * 0.75, (1.0 - stars_vis) * 0.45)
                                 colors[py][px] = lerp_rgb(moon_col, sky_tint, fade)
 
@@ -1193,19 +1194,18 @@ def main() -> None:
                     "/____\\",
                 ]
 
-                # Détourage subtil de 1 case autour de la tente en --mono
-                if mono_mode:
-                    for ty_off, tline in enumerate(tent_lines):
-                        py = shore_y - 3 + ty_off
-                        for tx_off, tch in enumerate(tline):
-                            if tch == " ":
-                                continue
-                            px = tent_x - 3 + tx_off
-                            for dy, dx in ((-1, 0), (0, -1), (0, 1)):
-                                ny, nx = py + dy, px + dx
-                                if 0 <= nx < w and 0 <= ny < shore_y:
-                                    if layer_buf[ny][nx] in (1, 2, 3) and not snow_buf[ny][nx]:
-                                        chars[ny][nx] = " "
+                # Détourage subtil de 1 case autour de la tente (actif en couleur et en --mono)
+                for ty_off, tline in enumerate(tent_lines):
+                    py = shore_y - 3 + ty_off
+                    for tx_off, tch in enumerate(tline):
+                        if tch == " ":
+                            continue
+                        px = tent_x - 3 + tx_off
+                        for dy, dx in ((-1, 0), (0, -1), (0, 1)):
+                            ny, nx = py + dy, px + dx
+                            if 0 <= nx < w and 0 <= ny < shore_y:
+                                if layer_buf[ny][nx] in (1, 2, 3) and not snow_buf[ny][nx]:
+                                    chars[ny][nx] = " "
 
                 fire_is_left = fire_x < tent_x
                 for ty_off, tline in enumerate(tent_lines):
@@ -1234,6 +1234,17 @@ def main() -> None:
 
                             chars[py][px] = tch
                             colors[py][px] = base_col
+
+                # Détourage léger autour de la flamme pour la détacher du premier plan
+                for fy in range(fire_h):
+                    for fx in range(fire_w):
+                        if heat[fy][fx] > 0.14:
+                            px = fire_x - fire_w // 2 + fx
+                            py = fire_y - fire_h + 1 + fy
+                            for dy, dx in ((0, -1), (0, 1), (-1, 0)):
+                                ny, nx = py + dy, px + dx
+                                if 0 <= nx < w and 0 <= ny < shore_y and layer_buf[ny][nx] == 3:
+                                    chars[ny][nx] = " "
 
                 for fy in range(fire_h):
                     for fx in range(fire_w):
@@ -1323,7 +1334,7 @@ def main() -> None:
                 right_hud = (
                     f" | {notice}"
                     if notice
-                    else " | [Espace] Bois · [t] Cycle · [p] Pause · [w] Météo · [m] Son · [r] Seed · [s] Capturer"
+                    else " | Espace:Bois · t:Cycle · p:Pause · w:Météo · m:Son · r:Seed · s:Cap"
                 )
                 hud = (
                     f" Feu {int(fire_energy):3d}% | {temp_c:4.1f}°C | #{current_seed}"
